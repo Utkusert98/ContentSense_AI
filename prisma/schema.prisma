@@ -19,9 +19,9 @@ model User {
   credits        Int       @default(3)          // Kalan içerik üretme hakkı
   categories     String    // Seçtiği 3 kategoriyi JSON formatında tutacağız
   createdAt      DateTime  @default(now())
-  
+
   // Bir kullanıcının birden fazla ürettiği içerik olabilir (İlişki kuruyoruz)
-  contents       Content[] 
+  contents       Content[]
 }
 
 // 2. ÜRETİLEN İÇERİKLER TABLOSU (Dashboard'da listelenecek geçmiş)
@@ -38,4 +38,74 @@ model Content {
 
   // Bu içeriğin hangi kullanıcıya ait olduğunu bağlıyoruz
   user           User      @relation(fields: [userId], references: [id])
+}
+
+// ============================================================
+// ECZANE FİNANS TAKİP SİSTEMİ MODELLERİ
+// ============================================================
+
+// 3. ECZANE GELİR/GİDER İŞLEMLERİ
+model PharmacyTransaction {
+  id          String         @id @default(cuid())
+  userId      String
+  type        String         // "gelir" | "gider"
+  category    String         // "reçete", "ilaç satışı", "kira", "fatura" vs.
+  description String
+  amount      Float
+  date        String         // ISO tarih string
+  notes       String         @default("")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  files       PharmacyFile[]
+}
+
+// 4. ECZANE STOK YÖNETİMİ
+model PharmacyStock {
+  id          String    @id @default(cuid())
+  userId      String
+  name        String
+  barcode     String    @default("")
+  category    String    @default("Genel")
+  quantity    Int       @default(0)
+  unit        String    @default("kutu")
+  buyPrice    Float     @default(0)
+  sellPrice   Float     @default(0)
+  minStock    Int       @default(5)
+  expiryDate  String    @default("") // ISO tarih string
+  notes       String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// 5. REÇETE TAKİBİ
+model PharmacyPrescription {
+  id          String   @id @default(cuid())
+  userId      String
+  patientName String
+  tcNo        String   @default("")
+  doctorName  String   @default("")
+  prescDate   String   // ISO tarih string
+  items       String   // JSON array: [{name, quantity, price}]
+  totalAmount Float    @default(0)
+  sgkAmount   Float    @default(0)
+  patientPays Float    @default(0)
+  status      String   @default("beklemede") // beklemede | tamamlandı | iptal
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 6. DOSYA EKLERİ
+model PharmacyFile {
+  id            String               @id @default(cuid())
+  userId        String
+  transactionId String?
+  fileName      String
+  fileType      String               // "pdf" | "xlsx" | "csv" | "image"
+  fileSize      Int                  @default(0)
+  filePath      String               // /uploads/pharmacy/... URL yolu
+  parsedData    String               @default("") // JSON parsed içerik
+  createdAt     DateTime             @default(now())
+
+  transaction   PharmacyTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
 }
