@@ -32,7 +32,7 @@ export default function PharmacyDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const email = localStorage.getItem("userEmail") || "demo@eczane.com";
+    const email = localStorage.getItem("pharmacyUserId") || localStorage.getItem("userEmail") || "demo@eczane.com";
     setUserId(email);
     fetch(`/api/pharmacy/dashboard?userId=${encodeURIComponent(email)}`)
       .then((r) => r.json())

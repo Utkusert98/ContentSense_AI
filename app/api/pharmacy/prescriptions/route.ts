@@ -16,10 +16,20 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { userId, patientName, tcNo, doctorName, prescDate, items, totalAmount, sgkAmount, patientPays, status, notes } = body;
+    const { userId, patientName, tcNo, doctorName, prescDate, items, totalAmount, sgkAmount, patientPays, status, notes, prescriptionGroup, invoiceDate, dueDate } = body;
+
     if (!userId || !patientName || !prescDate) {
       return NextResponse.json({ error: "Zorunlu alanlar eksik" }, { status: 400 });
     }
+
+    // Auto-calculate dueDate: invoiceDate + 3 months
+    let calculatedDueDate = dueDate || "";
+    if (invoiceDate && !dueDate) {
+      const d = new Date(invoiceDate);
+      d.setMonth(d.getMonth() + 3);
+      calculatedDueDate = d.toISOString().split("T")[0];
+    }
+
     const prescription = createPrescription({
       userId, patientName,
       tcNo: tcNo || "",
@@ -31,6 +41,9 @@ export async function POST(req: Request) {
       patientPays: parseFloat(patientPays) || 0,
       status: status || "beklemede",
       notes: notes || "",
+      prescriptionGroup: prescriptionGroup || "B Grubu",
+      invoiceDate: invoiceDate || "",
+      dueDate: calculatedDueDate,
     });
     return NextResponse.json({ prescription }, { status: 201 });
   } catch (e: any) {

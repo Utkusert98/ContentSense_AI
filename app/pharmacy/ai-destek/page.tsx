@@ -27,7 +27,7 @@ export default function AIDestekPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const email = localStorage.getItem("userEmail") || "demo@eczane.com";
+    const email = localStorage.getItem("pharmacyUserId") || localStorage.getItem("userEmail") || "demo@eczane.com";
     setUserId(email);
   }, []);
 

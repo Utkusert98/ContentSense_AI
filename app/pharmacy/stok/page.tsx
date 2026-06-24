@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import CurrencyInput from "../../../components/pharmacy/CurrencyInput";
 
 type StockItem = {
   id: string; userId: string; name: string; barcode: string; category: string;
@@ -45,7 +46,7 @@ export default function StokPage() {
   }, []);
 
   useEffect(() => {
-    const email = localStorage.getItem("userEmail") || "demo@eczane.com";
+    const email = localStorage.getItem("pharmacyUserId") || localStorage.getItem("userEmail") || "demo@eczane.com";
     setUserId(email);
     load(email);
   }, [load]);
@@ -296,15 +297,21 @@ export default function StokPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Alış Fiyatı (TL)</label>
-                <input type="number" step="0.01" min="0" value={form.buyPrice} onChange={(e) => setForm({ ...form, buyPrice: e.target.value })}
-                  placeholder="0.00"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300" />
+                <CurrencyInput
+                  value={form.buyPrice}
+                  onChange={(raw) => setForm({ ...form, buyPrice: raw })}
+                  placeholder="0"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300 pr-8"
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Satış Fiyatı (TL)</label>
-                <input type="number" step="0.01" min="0" value={form.sellPrice} onChange={(e) => setForm({ ...form, sellPrice: e.target.value })}
-                  placeholder="0.00"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300" />
+                <CurrencyInput
+                  value={form.sellPrice}
+                  onChange={(raw) => setForm({ ...form, sellPrice: raw })}
+                  placeholder="0"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300 pr-8"
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Min. Stok Uyarısı</label>

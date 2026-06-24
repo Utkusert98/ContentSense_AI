@@ -5,6 +5,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const { id } = await params;
     const body = await req.json();
+
+    let dueDate = body.dueDate;
+    if (body.invoiceDate && !dueDate) {
+      const d = new Date(body.invoiceDate);
+      d.setMonth(d.getMonth() + 3);
+      dueDate = d.toISOString().split("T")[0];
+    }
+
     const updated = updatePrescription(id, {
       ...(body.patientName && { patientName: body.patientName }),
       ...(body.tcNo !== undefined && { tcNo: body.tcNo }),
@@ -16,6 +24,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       ...(body.patientPays !== undefined && { patientPays: parseFloat(body.patientPays) }),
       ...(body.status && { status: body.status }),
       ...(body.notes !== undefined && { notes: body.notes }),
+      ...(body.prescriptionGroup && { prescriptionGroup: body.prescriptionGroup }),
+      ...(body.invoiceDate !== undefined && { invoiceDate: body.invoiceDate }),
+      ...(dueDate !== undefined && { dueDate }),
     });
     if (!updated) return NextResponse.json({ error: "Bulunamadı" }, { status: 404 });
     return NextResponse.json({ prescription: updated });

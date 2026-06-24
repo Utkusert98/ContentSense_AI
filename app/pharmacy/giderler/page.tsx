@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Fragment } from "react";
 import FileUploader from "../../../components/pharmacy/FileUploader";
+import CurrencyInput from "../../../components/pharmacy/CurrencyInput";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie
 } from "recharts";
@@ -50,7 +51,7 @@ export default function GiderlerPage() {
   }, []);
 
   useEffect(() => {
-    const email = localStorage.getItem("userEmail") || "demo@eczane.com";
+    const email = localStorage.getItem("pharmacyUserId") || localStorage.getItem("userEmail") || "demo@eczane.com";
     setUserId(email);
     load(email);
   }, [load]);
@@ -260,9 +261,13 @@ export default function GiderlerPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Tutar (TL) *</label>
-                  <input type="number" step="0.01" min="0" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                    placeholder="0.00"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-300" />
+                  <CurrencyInput
+                    value={form.amount}
+                    onChange={(raw) => setForm({ ...form, amount: raw })}
+                    placeholder="0"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-300 pr-8"
+                    required
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Tarih *</label>
